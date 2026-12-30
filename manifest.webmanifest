@@ -1,0 +1,16 @@
+{
+  "name": "TikTok Farm Manager",
+  "short_name": "Farm Manager",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e0f12",
+  "theme_color": "#101114",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
