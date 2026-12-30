@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Farm Manager">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>TikTok Farm Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0f12;--panel:#191b20;--panel2:#22252c;--line:#30333c;--muted:#9298a5;--text:#f4f5f7;--accent:#b9a2ff;--green:#75d7a1;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 17px 14px;background:#111216;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:800;letter-spacing:.3px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{padding:16px;max-width:760px;margin:auto}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:6px 0 14px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.metric{font-size:25px;font-weight:800;margin-top:5px}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:flex;flex-direction:column;gap:8px}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:12px;padding:11px 13px;background:var(--accent);color:#17131f;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#48282c;color:#ffd9dc}button.small{padding:7px 9px;font-size:12px}
+input,textarea,select{width:100%;background:#101216;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;outline:none}textarea{min-height:75px;resize:vertical}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.item{padding:11px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.pill{font-size:11px;color:var(--accent);background:#2b2540;padding:4px 8px;border-radius:20px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#141519;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:8}
+nav button{background:transparent;color:var(--muted);font-size:10px;padding:5px 3px;flex:1;font-weight:600}nav button.active{color:var(--accent)}nav span{display:block;font-size:19px;margin-bottom:2px}
+.empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:13px}.notice{border:1px solid #62522e;background:#292316;color:#f2d89a;border-radius:13px;padding:12px;font-size:12px;line-height:1.45;margin-bottom:14px}
+.progress{height:7px;background:#30333c;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--accent)}
+small{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">◈ TIKTOK FARM MANAGER</div><div class="sub">Локальная панель · данные хранятся на этом устройстве</div></header>
+<main>
+<section id="dashboard" class="page active">
+<h2>Обзор фермы</h2>
+<div class="notice">Планировщик ведёт календарь и статистику, но не публикует видео в TikTok автоматически. Публикации выполняй через официальные функции TikTok.</div>
+<div class="grid">
+<div class="card"><div class="muted">Аккаунты</div><div class="metric" id="mAccounts">4</div></div>
+<div class="card"><div class="muted">Видео в базе</div><div class="metric" id="mVideos">0</div></div>
+<div class="card"><div class="muted">Просмотры внесены</div><div class="metric" id="mViews">0</div></div>
+<div class="card"><div class="muted">Комментарии учтены</div><div class="metric" id="mComments">0</div></div>
+</div>
+<div class="card"><h3>Ближайшие публикации</h3><div id="nextPosts" class="stack"></div></div>
+<div class="card"><h3>Быстрые действия</h3><div class="actions"><button onclick="showPage('videos')">＋ Добавить видео</button><button class="secondary" onclick="showPage('schedule')">Календарь</button></div></div>
+</section>
+<section id="accounts" class="page">
+<h2>Аккаунты</h2><div class="muted">Добавь до четырёх профилей. Не сохраняй пароли в этой панели.</div>
+<div class="card"><div id="accountList"></div><label>Название / @username</label><input id="accountName" placeholder="@мой_аккаунт"><div class="actions"><button onclick="addAccount()">Добавить аккаунт</button></div></div>
+</section>
+<section id="videos" class="page">
+<h2>Библиотека видео</h2><div class="notice">Сами видеофайлы остаются в приложении «Файлы» или «Фото». Здесь хранятся названия и заметки, чтобы планировать публикации.</div>
+<div class="card"><label>Название видео</label><input id="videoTitle" placeholder="Например: ролик про редкий номер"><label>Где лежит файл / имя файла</label><input id="videoFile" placeholder="TIKTOK_FARM/Видео_01.mp4"><label>Заметка</label><textarea id="videoNote" placeholder="Описание, хук, идея..."></textarea><div class="actions"><button onclick="addVideo()">Добавить в библиотеку</button></div></div>
+<div class="card"><div class="row"><h3>Все видео</h3><span class="pill" id="videoCount">0 / 20</span></div><div id="videoList"></div></div>
+</section>
+<section id="schedule" class="page">
+<h2>Календарь публикаций</h2>
+<div class="notice">Время указано по Москве (UTC+3). Для четырёх аккаунтов и двух слотов получается восемь запланированных размещений в сутки. Это календарь-план, не автопостинг.</div>
+<div class="card"><label>Дата начала</label><input type="date" id="startDate"><label>Первый слот</label><select id="slot1"><option>12:00</option></select><label>Второй слот</label><select id="slot2"><option>18:00</option></select><div class="actions"><button onclick="generateSchedule()">Сформировать план на 10 дней</button><button class="secondary" onclick="clearSchedule()">Очистить план</button></div></div>
+<div class="card"><div id="scheduleList"></div></div>
+</section>
+<section id="analytics" class="page">
+<h2>Аналитика</h2>
+<div class="card"><h3>Внести показатели публикации</h3><label>Публикация</label><select id="metricPost"></select><div class="two"><div><label>Просмотры</label><input id="views" type="number" min="0" inputmode="numeric" placeholder="0"></div><div><label>Лайки</label><input id="likes" type="number" min="0" inputmode="numeric" placeholder="0"></div><div><label>Комментарии</label><input id="commentCount" type="number" min="0" inputmode="numeric" placeholder="0"></div><div><label>Подписки</label><input id="followers" type="number" min="0" inputmode="numeric" placeholder="0"></div></div><label>Переходы по ссылке</label><input id="clicks" type="number" min="0" inputmode="numeric" placeholder="0"><div class="actions"><button onclick="saveMetrics()">Сохранить показатели</button></div></div>
+<div class="card"><h3>Сводка по аккаунтам</h3><div id="analyticsList"></div></div>
+</section>
+<section id="comments" class="page">
+<h2>Комментарии</h2><div class="notice">Добавляй сюда важные комментарии вручную из TikTok. Панель не подключается к личным сообщениям и не читает комментарии автоматически.</div>
+<div class="card"><label>Аккаунт</label><select id="commentAccount"></select><label>Ссылка на видео (необязательно)</label><input id="commentLink" placeholder="https://www.tiktok.com/..."><label>Текст комментария</label><textarea id="commentText" placeholder="Текст комментария"></textarea><label>Статус</label><select id="commentStatus"><option>Нужно ответить</option><option>Отвечено</option><option>Не требует ответа</option></select><div class="actions"><button onclick="addComment()">Сохранить комментарий</button></div></div>
+<div class="card"><h3>Журнал комментариев</h3><div id="commentList"></div></div>
+</section>
+<section id="settings" class="page">
+<h2>Настройки и резервная копия</h2>
+<div class="notice">Данные хранятся локально в браузере. Очистка данных Safari, удаление сайта или переход на другой браузер могут привести к потере информации. Регулярно экспортируй резервную копию.</div>
+<div class="card"><h3>Экспорт / импорт</h3><div class="actions"><button onclick="exportData()">Скачать резервную копию JSON</button><button class="secondary" onclick="document.getElementById('importFile').click()">Импортировать JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)"></div></div>
+<div class="card"><h3>Сброс</h3><p class="muted">Удалит все аккаунты, видео, календарь, статистику и комментарии с этого браузера.</p><button class="danger" onclick="resetAll()">Удалить все данные</button></div>
+<div class="card"><h3>О приложении</h3><p class="muted">Версия 0.1 · Локальный менеджер. Неофициальное приложение, не связано с TikTok.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Главная</button>
+<button data-page="accounts" onclick="showPage('accounts')"><span>♙</span>Аккаунты</button>
+<button data-page="videos" onclick="showPage('videos')"><span>▣</span>Видео</button>
+<button data-page="schedule" onclick="showPage('schedule')"><span>▦</span>План</button>
+<button data-page="analytics" onclick="showPage('analytics')"><span>↗</span>Статистика</button>
+<button data-page="comments" onclick="showPage('comments')"><span>☷</span>Комменты</button>
+<button data-page="settings" onclick="showPage('settings')"><span>⚙</span></button>
+</nav>
+<script>
+const KEY='tfm_local_v01';
+const initial={accounts:['Аккаунт 1','Аккаунт 2','Аккаунт 3','Аккаунт 4'],videos:[],schedule:[],metrics:{},comments:[]};
+let db=load();
+function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(initial)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();window.scrollTo(0,0)}
+function addAccount(){let v=document.getElementById('accountName').value.trim();if(!v)return alert('Введи название аккаунта');if(db.accounts.length>=5)return alert('В этой версии предусмотрено до 5 аккаунтов');db.accounts.push(v);document.getElementById('accountName').value='';save()}
+function removeAccount(i){if(!confirm('Удалить аккаунт из панели? История публикаций останется.'))return;db.accounts.splice(i,1);save()}
+function addVideo(){let title=document.getElementById('videoTitle').value.trim();if(!title)return alert('Введи название видео');db.videos.push({id:crypto.randomUUID(),title,file:document.getElementById('videoFile').value.trim(),note:document.getElementById('videoNote').value.trim()});['videoTitle','videoFile','videoNote'].forEach(id=>document.getElementById(id).value='');save()}
+function removeVideo(id){if(!confirm('Удалить видео из библиотеки?'))return;db.videos=db.videos.filter(v=>v.id!==id);save()}
+function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function generateSchedule(){if(db.videos.length<20&&!confirm('В библиотеке меньше 20 видео. Сформировать план по имеющимся роликам?'))return;if(!db.videos.length)return alert('Сначала добавь хотя бы одно видео');let start=document.getElementById('startDate').value;if(!start)return alert('Выбери дату начала');let [y,m,d]=start.split('-').map(Number);let base=new Date(y,m-1,d);let result=[];for(let day=0;day<10;day++){let dt=new Date(base);dt.setDate(base.getDate()+day);for(let slot=0;slot<2;slot++){let video=db.videos[(day*2+slot)%db.videos.length];for(let a=0;a<db.accounts.length;a++){result.push({id:crypto.randomUUID(),date:localDate(dt),time:slot===0?'12:00':'18:00',account:db.accounts[a],videoId:video.id,status:'Запланировано'})}}}db.schedule=result;save();alert('План сформирован. Это календарь, публикации нужно выполнять в TikTok вручную или через доступный официальный планировщик.')}
+function clearSchedule(){if(confirm('Очистить календарь?')){db.schedule=[];save()}}
+function setStatus(id,status){let p=db.schedule.find(x=>x.id===id);if(p){p.status=status;save()}}
+function saveMetrics(){let id=document.getElementById('metricPost').value;if(!id)return alert('Сначала создай календарь');db.metrics[id]={views:+views.value||0,likes:+likes.value||0,comments:+commentCount.value||0,followers:+followers.value||0,clicks:+clicks.value||0,updated:new Date().toISOString()};save();alert('Показатели сохранены')}
+function addComment(){let text=document.getElementById('commentText').value.trim();if(!text)return alert('Введи текст комментария');db.comments.unshift({id:crypto.randomUUID(),account:commentAccount.value,link:commentLink.value.trim(),text,status:commentStatus.value,date:new Date().toISOString()});commentText.value='';commentLink.value='';save()}
+function commentStatusChange(id,val){let c=db.comments.find(x=>x.id===id);if(c){c.status=val;save()}}
+function deleteComment(id){db.comments=db.comments.filter(x=>x.id!==id);save()}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tiktok-farm-backup-'+localDate(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.accounts)||!Array.isArray(x.videos)||!Array.isArray(x.schedule))throw Error();db={...initial,...x};save();alert('Резервная копия импортирована')}catch(err){alert('Не удалось прочитать файл резервной копии')}};r.readAsText(f);e.target.value=''}
+function resetAll(){if(confirm('Точно удалить все данные? Сначала экспортируй резервную копию.')){db=structuredClone(initial);save()}}
+function render(){let total=Object.values(db.metrics).reduce((s,x)=>s+(x.views||0),0);document.getElementById('mAccounts').textContent=db.accounts.length;document.getElementById('mVideos').textContent=db.videos.length;document.getElementById('mViews').textContent=total.toLocaleString('ru-RU');document.getElementById('mComments').textContent=db.comments.length;
+document.getElementById('accountList').innerHTML=db.accounts.map((a,i)=>`<div class="item row"><div><b>${esc(a)}</b><div class="muted">Профиль ${i+1}</div></div><button class="danger small" onclick="removeAccount(${i})">Удалить</button></div>`).join('')||'<div class="empty">Добавь аккаунты</div>';
+document.getElementById('videoCount').textContent=db.videos.length+' / 20';document.getElementById('videoList').innerHTML=db.videos.map((v,i)=>`<div class="item row"><div style="min-width:0"><b>${i+1}. ${esc(v.title)}</b><div class="muted">${esc(v.file||'Файл не указан')}</div>${v.note?`<small>${esc(v.note)}</small>`:''}</div><button class="danger small" onclick="removeVideo('${v.id}')">Удалить</button></div>`).join('')||'<div class="empty">Библиотека пока пустая</div>';
+let posts=[...db.schedule].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));document.getElementById('scheduleList').innerHTML=posts.length?posts.map(p=>{let v=db.videos.find(x=>x.id===p.videoId);return `<div class="item"><div class="row"><b>${esc(p.date)} · ${p.time} МСК</b><span class="pill">${esc(p.status)}</span></div><div>${esc(p.account)} — ${esc(v?.title||'Видео удалено')}</div><div class="actions"><button class="small secondary" onclick="setStatus('${p.id}','Опубликовано')">Отмечено опубликованным</button><button class="small secondary" onclick="setStatus('${p.id}','Пропущено')">Пропустить</button></div></div>`}).join(''):'<div class="empty">Пока нет плана. Выбери дату и сформируй календарь.</div>';
+let sel=document.getElementById('metricPost');sel.innerHTML=posts.map(p=>`<option value="${p.id}">${esc(p.date)} ${p.time} · ${esc(p.account)} · ${esc(db.videos.find(v=>v.id===p.videoId)?.title||'Видео')}</option>`).join('');document.getElementById('analyticsList').innerHTML=db.accounts.map(a=>{let ids=db.schedule.filter(p=>p.account===a).map(p=>p.id);let ms=ids.map(id=>db.metrics[id]).filter(Boolean);let views=ms.reduce((s,x)=>s+x.views,0),likes=ms.reduce((s,x)=>s+x.likes,0),com=ms.reduce((s,x)=>s+x.comments,0);return `<div class="item row"><div><b>${esc(a)}</b><div class="muted">${ms.length} публикаций с внесённой статистикой</div></div><div style="text-align:right"><b>${views.toLocaleString('ru-RU')}</b><div class="muted">${likes} лайков · ${com} комм.</div></div></div>`}).join('');
+document.getElementById('commentAccount').innerHTML=db.accounts.map(a=>`<option>${esc(a)}</option>`).join('');document.getElementById('commentList').innerHTML=db.comments.map(c=>`<div class="item"><div class="row"><b>${esc(c.account)}</b><span class="pill">${esc(c.status)}</span></div><p>${esc(c.text)}</p>${c.link?`<a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--accent)">Открыть видео</a>`:''}<div class="actions"><select onchange="commentStatusChange('${c.id}',this.value)"><option ${c.status==='Нужно ответить'?'selected':''}>Нужно ответить</option><option ${c.status==='Отвечено'?'selected':''}>Отвечено</option><option ${c.status==='Не требует ответа'?'selected':''}>Не требует ответа</option></select><button class="danger small" onclick="deleteComment('${c.id}')">Удалить</button></div></div>`).join('')||'<div class="empty">Комментариев пока нет</div>';
+let next=posts.filter(p=>p.status==='Запланировано').slice(0,5);document.getElementById('nextPosts').innerHTML=next.length?next.map(p=>`<div class="item"><b>${esc(p.date)} · ${p.time} МСК</b><div class="muted">${esc(p.account)} · ${esc(db.videos.find(v=>v.id===p.videoId)?.title||'Видео')}</div></div>`).join(''):'<div class="empty">Добавь видео и сформируй календарь</div>'}
+document.getElementById('startDate').value=localDate(new Date());render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
